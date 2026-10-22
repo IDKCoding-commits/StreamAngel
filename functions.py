@@ -23,6 +23,20 @@ class SegmentToMute(NamedTuple):
     end: float
 
 
+# Words the recogniser itself distrusts are muted as well. Measured against an
+# independent faster-whisper pass over a 76-minute episode, a token below 0.3
+# confidence is wrong ~85% of the time (~90% below 0.2), and that band is where
+# mangled profanity hides: the f-word came back as "ph" at 0.25 and as "fun" at
+# 0.36 while the swear list caught neither. Text matching alone cannot recover
+# those, so distrust itself is the signal.
+#
+# The pad exists because a misheard word's own timings are unreliable: the "ph"
+# fragment was stamped 3.43-3.51s while the spoken word occupied ~3.36-3.52s, so
+# cutting only the reported span would leave the front of the word audible.
+LOW_CONFIDENCE_MUTE = 0.3
+LOW_CONFIDENCE_PAD_SEC = 0.15
+
+
 class ToxicityModel(Protocol):
     def predict(self, text: str) -> Mapping[str, float]: ...
 
@@ -84,27 +98,27 @@ def chunkyify(
 
     chunks: list[dict[str, object]] = []
     chunk_audio: list[AudioSegment] = []
-    current_chunk_start: int | None = None
+    # Use VAD only to choose transcription boundaries. Each chunk starts where
+    # the previous one ended so that non-speech audio remains in the stream.
+    current_chunk_start = 0
     for index, timestamp in enumerate(speech_timestamps):
         start_ms = int(timestamp["start"] / 16000 * 1000)
         end_ms = int(timestamp["end"] / 16000 * 1000)
 
-        if current_chunk_start is None:
-            current_chunk_start = start_ms
-
         is_long_enough = (end_ms - current_chunk_start) / 1000 >= target_length_sec
         is_last_timestamp = index == len(speech_timestamps) - 1
         if is_long_enough or is_last_timestamp:
-            segment = original_audio[current_chunk_start:end_ms]
+            segment_end = len(original_audio) if is_last_timestamp else end_ms
+            segment = original_audio[current_chunk_start:segment_end]
             chunks.append(
                 {
                     "start_ms": current_chunk_start,
-                    "end_ms": end_ms,
+                    "end_ms": segment_end,
                     "audio_segment": segment,
                 }
             )
             chunk_audio.append(segment)
-            current_chunk_start = None
+            current_chunk_start = segment_end
 
     with tempfile.TemporaryDirectory(prefix="streamangel-chunks-") as temp_dir:
         for index, (chunk, segment) in enumerate(zip(chunks, chunk_audio)):
@@ -184,17 +198,33 @@ def audio_cleaner(
         words = raw_words
         segments = raw_segments
 
+    swear_matches: set[str] = set()
     words_to_mute: list[WordToMute] = []
     for word in words:
         text = word.get("word", word.get("text", ""))
         if not isinstance(text, str):
             raise ValueError("Each transcription word must have text")
-        if text.lower().strip(".,!?") in swear_words:
+        normalized = text.lower().strip(".,!?")
+        if normalized in swear_words:
+            swear_matches.add(normalized)
             words_to_mute.append(
                 WordToMute(text, float(word["start"]), float(word["end"]))
             )
+            continue
+        confidence = word.get("confidence")
+        if (
+            isinstance(confidence, (int, float))
+            and float(confidence) < LOW_CONFIDENCE_MUTE
+        ):
+            words_to_mute.append(
+                WordToMute(
+                    text,
+                    max(0.0, float(word["start"]) - LOW_CONFIDENCE_PAD_SEC),
+                    float(word["end"]) + LOW_CONFIDENCE_PAD_SEC,
+                )
+            )
 
-    swear_set = {word.word.lower().strip(".,!?") for word in words_to_mute}
+    swear_set = swear_matches
     segments_to_mute: list[SegmentToMute] = []
     for segment in segments:
         text = segment.get("segment", segment.get("text", ""))

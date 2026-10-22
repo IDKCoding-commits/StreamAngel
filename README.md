@@ -43,6 +43,49 @@ See **[docs/ASR.md](docs/ASR.md)** for the full reference: engines, per-engine
 GGUF details, the exact JSON contract, GPU-access troubleshooting
 (`/dev/kfd`, the `render` group), and accuracy/throughput benchmarks.
 
+### Configuration
+
+On first run, StreamAngel creates `config.json` through an interactive setup.
+The CLI then shows a menu: press `1` to configure, `2` to start, `3` to search
+and play a podcast, or `4` to exit.
+You can also open setup directly:
+
+```bash
+python3 main.py --configure
+```
+
+The configuration selects the audio folder, ASR engine (`auto`,
+`parakeet-cpp`, `nemo-speech`, or `transformers`), model name or path, and
+device preference. It also stores the six toxicity thresholds, each from
+`0.0` (strict) to `1.0` (permissive). The default audio folder is `audio/`;
+podcast downloads are stored in its `podcasts/` subfolder.
+
+### Podcast episodes
+
+Run `main.py` without options to process audio files already in the configured
+audio folder. To search the Apple Podcasts catalog, choose one of the five
+matching podcasts, and play its latest RSS episode:
+
+```bash
+python3 main.py --podcast "search terms"
+```
+
+Omit the search terms after `--podcast` to enter them interactively. The same
+flow is available as option `3` in the startup menu. The selected episode is
+downloaded, transcribed, cleaned, and then played; `ffplay` must be installed
+and available on `PATH`. Playback starts automatically; press `Space` or `P`
+to pause/resume, `Q` to stop, or `Ctrl+C` to stop.
+
+To request a particular episode, provide its exact title or a title fragment:
+
+```bash
+python3 main.py --podcast "XYZ" "Example Episode"
+```
+
+Episode matching is case-insensitive. If a fragment matches multiple episodes,
+the CLI asks you to choose among those matches. If an older episode is not
+present in the RSS feed, StreamAngel also checks Apple's episode catalog.
+
 ### Files
 
 | Path | Role |
