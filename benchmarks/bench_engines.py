@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Dante Edmiston. All rights reserved.
 """Head-to-head ROCm benchmark: parakeet.cpp (HIP, Q8_0) vs original Parakeet
 (Transformers/PyTorch on ROCm).
 

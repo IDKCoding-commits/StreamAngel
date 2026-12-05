@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Dante Edmiston. All rights reserved.
 """streamangel-asr -- a drop-in for NVIDIA's documented Nemotron Speech runtime,
 running on whatever acceleration the machine actually has.
 

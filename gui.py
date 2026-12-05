@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Dante Edmiston. All rights reserved.
 import customtkinter as ctk
 import json
 import threading

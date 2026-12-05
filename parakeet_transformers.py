@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Copyright (c) 2026 Dante Edmiston. All rights reserved.
 """Original Parakeet TDT 0.6B v3 on ROCm (HuggingFace Transformers / PyTorch).
 
 Engine behind ``nemo_speech_rocm.py --engine transformers``: it runs the *original*
