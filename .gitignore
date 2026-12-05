@@ -1,7 +1,8 @@
 # Models are hundreds of megabytes and are fetched on first use (`pull`).
-models/*.gguf
-models/*.part
-models/.cache/
+models/
+*.gguf
+*.safetensors
+*.part
 
 # Caches and build artefacts
 __pycache__/
@@ -13,3 +14,15 @@ __pycache__/
 streamvenv/
 .venv/
 venv/
+
+# Large media: episode downloads, captures. The small LibriVox sample
+# 2086-149220-0033.wav stays tracked; ignore rules never untrack it.
+audio/
+*.mp3
+*.mp4
+*.wav
+*.m4a
+*.aac
+*.flac
+*.ogg
+*.opus
