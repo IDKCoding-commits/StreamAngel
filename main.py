@@ -27,11 +27,11 @@ from pathlib import Path
 import nemo_speech_rocm as ns
 from pydub import AudioSegment
 
-from functions import (
+from chunking import chunkyify
+from cleaning import (
     SegmentToMute,
     WordToMute,
     audio_cleaner,
-    chunkyify,
     load_bad_words,
     load_toxicity_model,
     read_json,
