@@ -1,4 +1,8 @@
 {
+    "audio_folder": "audio",
+    "asr_device": "auto",
+    "asr_engine": "auto",
+    "asr_model": "parakeet-tdt",
     "i": 0.6,
     "id": 0.9,
     "o": 0.3,

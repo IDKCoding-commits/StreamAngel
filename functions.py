@@ -23,20 +23,6 @@ class SegmentToMute(NamedTuple):
     end: float
 
 
-# Words the recogniser itself distrusts are muted as well. Measured against an
-# independent faster-whisper pass over a 76-minute episode, a token below 0.3
-# confidence is wrong ~85% of the time (~90% below 0.2), and that band is where
-# mangled profanity hides: the f-word came back as "ph" at 0.25 and as "fun" at
-# 0.36 while the swear list caught neither. Text matching alone cannot recover
-# those, so distrust itself is the signal.
-#
-# The pad exists because a misheard word's own timings are unreliable: the "ph"
-# fragment was stamped 3.43-3.51s while the spoken word occupied ~3.36-3.52s, so
-# cutting only the reported span would leave the front of the word audible.
-LOW_CONFIDENCE_MUTE = 0.3
-LOW_CONFIDENCE_PAD_SEC = 0.15
-
-
 class ToxicityModel(Protocol):
     def predict(self, text: str) -> Mapping[str, float]: ...
 
@@ -211,19 +197,6 @@ def audio_cleaner(
                 WordToMute(text, float(word["start"]), float(word["end"]))
             )
             continue
-        confidence = word.get("confidence")
-        if (
-            isinstance(confidence, (int, float))
-            and float(confidence) < LOW_CONFIDENCE_MUTE
-        ):
-            words_to_mute.append(
-                WordToMute(
-                    text,
-                    max(0.0, float(word["start"]) - LOW_CONFIDENCE_PAD_SEC),
-                    float(word["end"]) + LOW_CONFIDENCE_PAD_SEC,
-                )
-            )
-
     swear_set = swear_matches
     segments_to_mute: list[SegmentToMute] = []
     for segment in segments:
