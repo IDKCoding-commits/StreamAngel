@@ -95,3 +95,10 @@ present in the RSS feed, StreamAngel also checks Apple's episode catalog.
 | `bin/nemo-speech` | launcher, so the documented `nemo-speech …` command works verbatim |
 | `benchmarks/bench_engines.py` | engine head-to-head (wall time, throughput, agreement) |
 | `functions.py`, `main.py` | podcast search / chunked transcription helpers |
+
+### Licensing
+
+StreamAngel is **proprietary** — Copyright (c) 2026 Dante Edmiston, All Rights
+Reserved (see [LICENSE](LICENSE)). License choice recorded 2026-12-05: the
+codebase declared no prior license (no MIT), so per project-owner direction it
+stays proprietary; CC0 was explicitly rejected.
