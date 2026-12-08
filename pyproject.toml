@@ -7,7 +7,7 @@ name = "streamangel-asr"
 version = "0.2.0"
 description = "Drop-in for NVIDIA's documented Nemotron/Parakeet Speech runtime, on any GPU backend"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = []
 
 [project.scripts]

@@ -1,6 +1,10 @@
-# StreamAngel runtime dependencies.
+# StreamAngel runtime dependencies (Python 3.10+).
 # The ASR layer (nemo_speech_rocm.py) is Python-stdlib only and needs none of these.
 pydub
+detoxify
+torch
+customtkinter
+pillow
 
 # Not installable from PyPI -- install FFmpeg via your package manager
 # (apt/dnf/brew/winget). ffmpeg is needed for non-WAV input; ffplay is needed

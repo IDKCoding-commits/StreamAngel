@@ -2,9 +2,7 @@
 
 StreamAngel is PodAngel's experimental sister project for real-time podcast discovery and streaming.
 
-- **PodAngel:** [IDKCoding-commits/PodAngel](https://github.com/IDKCoding-commits/PodAngel)
-
-This repository is intentionally private while the project is experimental.
+- **PodAngelEX:** [IDKCoding-commits/PodAngelEX](https://github.com/IDKCoding-commits/PodAngelEX)
 
 ---
 
@@ -94,7 +92,9 @@ present in the RSS feed, StreamAngel also checks Apple's episode catalog.
 | `parakeet_transformers.py` | optional engine: original checkpoint via PyTorch |
 | `bin/nemo-speech` | launcher, so the documented `nemo-speech …` command works verbatim |
 | `benchmarks/bench_engines.py` | engine head-to-head (wall time, throughput, agreement) |
-| `functions.py`, `main.py` | podcast search / chunked transcription helpers |
+| `cleaning.py`, `chunking.py` | Detoxify/bad-words toxicity filtering + VAD chunked transcription |
+| `main.py`, `gui.py` | CLI (podcast search/playback) + CustomTkinter GUI |
+| `config.json` | default audio folder, ASR, and toxicity threshold settings |
 
 ### Licensing
 
